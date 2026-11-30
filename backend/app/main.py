@@ -64,14 +64,7 @@ if DIST_DIR:
     @app.get("/{full_path:path}")
     async def spa_fallback(full_path: str):
         no_cache = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
-        if full_path:
-            candidate = os.path.join(DIST_DIR, full_path)
-            if os.path.isfile(candidate):
-                return FileResponse(candidate, headers=no_cache)
-            # Directory URLs ("/terminal/") resolve to their index.html instead of
-            # falling through to the SPA. Vite's dev server does this; FastAPI does not.
-            if os.path.isdir(candidate):
-                index = os.path.join(candidate, "index.html")
-                if os.path.isfile(index):
-                    return FileResponse(index, headers=no_cache)
+        candidate = os.path.join(DIST_DIR, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate, headers=no_cache)
         return FileResponse(os.path.join(DIST_DIR, "index.html"), headers=no_cache)
