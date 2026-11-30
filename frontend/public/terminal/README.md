@@ -30,20 +30,23 @@ indicator library, Pine Script, social feeds, or exchange data entitlements.
 
 ## Run it
 
-### As part of this repo (recommended)
+Three ways, pick one. **All three need nothing but Python 3** — no npm install,
+no build step, no API keys.
 
-```bash
-cd frontend
-npm install
-npx vite build          # → ../backend/static/terminal/
-```
+### 1. Instant — double-click (recommended)
 
-Then open `/terminal/` on whatever serves the backend (FastAPI serves
-`backend/static`). Or run the dev server and open `http://localhost:5173/terminal/`.
+| OS | Do this |
+|---|---|
+| **Windows** | double-click **`run_terminal.bat`** |
+| **macOS** | double-click **`run_terminal.sh`** (if blocked: right-click → Open) |
+| **Linux** | `chmod +x run_terminal.sh && ./run_terminal.sh` |
 
-### Standalone, no build step
+Both scripts serve this folder and open your browser at
+`http://127.0.0.1:8099/`. Options: `--port 9000`, `--no-open`.
+Stop with `Ctrl+C`. If Python is missing, install it from python.org — on
+Windows tick **"Add python.exe to PATH"** during setup.
 
-The folder is plain HTML/CSS/JS. Any static server works:
+### 2. Manual, no build
 
 ```bash
 cd frontend/public/terminal
@@ -51,10 +54,33 @@ python3 -m http.server 8099
 # open http://localhost:8099
 ```
 
-Drop the folder on Netlify / Vercel / Cloudflare Pages / GitHub Pages and it
-works — there is **no backend, no build, no env vars**.
+No Python? Any static server works: `npx serve`, `php -S localhost:8099`,
+VS Code's Live Server, or a `file://` double-click of `index.html`
+(works, but data fetches may be blocked by CORS — use a server).
 
----
+### 3. Inside this repo's app (full monitor + terminal together)
+
+```bash
+# from the repo root, once
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd frontend && npm install && npx vite build && cd ..   # copies terminal into backend/static
+
+# run
+PYTHONPATH=$(pwd)/backend .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+- `http://localhost:8000/` → the scanner UI
+- `http://localhost:8000/terminal/` → OpenTerminal
+- `http://localhost:8000/docs` → API
+
+On macOS/Linux `./start.sh` does the same thing in one step.
+**`/terminal/` only exists after `npx vite build`** — a plain
+`uvicorn` run without the build serves only the scanner.
+
+### Deploy it free
+
+Copy the `frontend/public/terminal/` folder to Netlify Drop, Cloudflare Pages,
+Vercel, or GitHub Pages. It is a static site — no server, no env vars.
 
 ## Data
 

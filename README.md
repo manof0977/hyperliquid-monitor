@@ -24,15 +24,15 @@ as the renderer, has its own UI, and is not affiliated with them).
 | No volume profile | built in |
 | No SMC tooling | **BOS / CHoCH, order blocks, FVGs, swings** — non-repainting |
 
-**Run it**
+**Run it** — three ways, all free of npm/build requirements:
 
-```bash
-cd frontend && npm install
-npx vite build          # copies the terminal into backend/static/terminal/
-# then open http://<host>:<port>/terminal/
-```
+| | |
+|---|---|
+| **Double-click** | `run_terminal.bat` (Windows) · `./run_terminal.sh` (macOS/Linux) → opens `http://127.0.0.1:8099` |
+| **No build** | `cd frontend/public/terminal && python3 -m http.server 8099` |
+| **Inside this app** | `cd frontend && npm install && npx vite build`, then start uvicorn and open `/terminal/` |
 
-or serve the folder with zero build: `cd frontend/public/terminal && python3 -m http.server 8099`.
+See [`frontend/public/terminal/README.md`](frontend/public/terminal/README.md#run-it).
 
 **Data:** Binance public REST + WebSocket, Hyperliquid public symbol list. No
 API key, no account, no telemetry. If the exchange is unreachable the app shows
