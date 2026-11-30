@@ -6,26 +6,32 @@
 #   ./run_terminal.sh --no-open    don't open a browser
 #   ./run_terminal.sh --port 9000  use another port
 #
-# Needs only Python 3 (already required by this repo). No npm install, no build.
+# Needs only Python 3. No npm install, no build.
+# Works both inside the full repository and in the standalone zip.
 # ---------------------------------------------------------------------------
 set -euo pipefail
-cd "$(dirname "$0")"
 
-PORT=8099
 OPEN=1
+PORT=8099
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-open) OPEN=0 ;;
     --port) PORT="${2:-8099}"; shift ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "unknown option: $1"; exit 1 ;;
   esac
   shift
 done
 
-DIR="frontend/public/terminal"
-if [ ! -f "$DIR/index.html" ]; then
-  echo "✗ $DIR/index.html not found — run this from the repository root."
+# The script may sit next to index.html (standalone zip) or at the repo root.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$HERE/index.html" ] && [ -d "$HERE/js" ]; then
+  DIR="$HERE"                                  # standalone folder
+elif [ -f "$HERE/frontend/public/terminal/index.html" ]; then
+  DIR="$HERE/frontend/public/terminal"         # inside the repository
+else
+  echo "✗ Could not find index.html next to this script or in frontend/public/terminal/."
+  echo "  Extract the whole zip, then run the script from inside that folder."
   exit 1
 fi
 
@@ -34,7 +40,8 @@ for cand in python3 python; do
   if command -v "$cand" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
 done
 if [ -z "$PYTHON" ]; then
-  echo "✗ Python 3 not found. Install it from https://python.org (or use 'npx serve')."
+  echo "✗ Python 3 not found. Install it from https://python.org"
+  echo "  (or serve this folder with any static server: npx serve .)"
   exit 1
 fi
 

@@ -3,6 +3,7 @@ REM ---------------------------------------------------------------------------
 REM OpenTerminal launcher - Windows
 REM   Double-click this file, or: run_terminal.bat [port]
 REM Needs only Python 3. No npm install, no build.
+REM Works both inside the full repository and in the standalone zip.
 REM ---------------------------------------------------------------------------
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
@@ -10,9 +11,13 @@ cd /d "%~dp0"
 set PORT=%1
 if "%PORT%"=="" set PORT=8099
 
-if not exist "frontend\public\terminal\index.html" (
-  echo [X] frontend\public\terminal\index.html not found.
-  echo     Run this from the repository root.
+REM Works whether index.html sits next to this file or in frontend\public\terminal
+set DIR=
+if exist "index.html" if exist "js\" set DIR=%CD%
+if "%DIR%"=="" if exist "frontend\public\terminal\index.html" set DIR=%CD%\frontend\public\terminal
+if "%DIR%"=="" (
+  echo [X] Could not find index.html.
+  echo     Extract the whole zip, then run this file from inside that folder.
   pause
   exit /b 1
 )
@@ -30,13 +35,13 @@ if "%PY%"=="" (
 echo.
 echo   OpenTerminal
 echo   --------------------------------------------
-echo   serving  frontend\public\terminal
+echo   serving  %DIR%
 echo   open     http://127.0.0.1:%PORT%/
 echo   stop     Ctrl+C
 echo.
 
 start "" "http://127.0.0.1:%PORT%/"
-%PY% -m http.server %PORT% --directory "frontend\public\terminal"
+%PY% -m http.server %PORT% --directory "%DIR%"
 
 echo.
 echo Server stopped.
