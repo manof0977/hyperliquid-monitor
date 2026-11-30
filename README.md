@@ -6,6 +6,46 @@ No Binance API key or trading credentials are required — all market data comes
 
 ---
 
+## OpenTerminal — free professional charting (`/terminal/`)
+
+A self-contained charting terminal that ships with this repo at **`/terminal/`**.
+It exists to replace the *capacity limits* of a paid TradingView plan with
+things you can host yourself for $0 — while being explicit that it is **not** a
+clone of TradingView (it uses TradingView's own open-source Lightweight Charts
+as the renderer, has its own UI, and is not affiliated with them).
+
+| Paid-plan limit | OpenTerminal |
+|---|---|
+| 1 chart per tab | up to **4 synced charts** |
+| 2 indicators per chart | **unlimited**, each on its own real pane |
+| 3 alerts that expire | **unlimited**, never expire, desktop notifications |
+| 30 drawings (account-wide) | **unlimited**, persisted locally |
+| Bar Replay: daily only | **intraday replay on every timeframe** |
+| No volume profile | built in |
+| No SMC tooling | **BOS / CHoCH, order blocks, FVGs, swings** — non-repainting |
+
+**Run it**
+
+```bash
+cd frontend && npm install
+npx vite build          # copies the terminal into backend/static/terminal/
+# then open http://<host>:<port>/terminal/
+```
+
+or serve the folder with zero build: `cd frontend/public/terminal && python3 -m http.server 8099`.
+
+**Data:** Binance public REST + WebSocket, Hyperliquid public symbol list. No
+API key, no account, no telemetry. If the exchange is unreachable the app shows
+clearly-labelled synthetic candles rather than a blank chart.
+
+**Tests:** `node tests/test_open_terminal.cjs` — 18 assertions covering the
+indicator math, the non-repainting structure rule, FVG detection, volume-profile
+conservation and number formatting.
+
+Full docs: [`frontend/public/terminal/README.md`](frontend/public/terminal/README.md).
+
+---
+
 ## Architecture & Modules
 
 ```text

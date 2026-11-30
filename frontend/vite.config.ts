@@ -1,8 +1,17 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Ship the standalone OpenTerminal (public/terminal) as /terminal/ in the
+    // production build. Vite does not copy a hand-written multi-page app inside
+    // public/ into the bundle, so this copies it verbatim.
+    viteStaticCopy({
+      targets: [{ src: 'public/terminal', dest: '.' }],
+    }),
+  ],
   build: {
     outDir: '../backend/static',
     emptyOutDir: true,

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OpenTerminal — Free Professional Charting</title>
+<meta name="description" content="Free, self-hosted charting terminal: unlimited layouts, unlimited drawings, intraday bar replay, live crypto market data. No account, no subscription, no ads." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>" />
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">◧</span>
+      <span class="brand-name">OpenTerminal</span>
+      <span class="badge-free">FREE · UNLIMITED</span>
+    </div>
+
+    <div class="symbol-wrap">
+      <input id="symbol-input" list="symbol-list" spellcheck="false" autocomplete="off" placeholder="Symbol… e.g. BTCUSDT" aria-label="Symbol" />
+      <datalist id="symbol-list"></datalist>
+      <span id="symbol-src" class="src-tag">—</span>
+    </div>
+
+    <nav id="tf-bar" class="tf-bar" aria-label="Timeframe"></nav>
+
+    <div class="top-actions">
+      <button id="btn-layout" class="btn" title="Chart layout (Alt+1..4)">▦ <span>Layout</span></button>
+      <button id="btn-indicators" class="btn" title="Indicators (Alt+I)">∑ <span>Indicators</span></button>
+      <button id="btn-replay" class="btn" title="Bar Replay (Alt+R)">⏵ <span>Replay</span></button>
+      <button id="btn-alerts" class="btn" title="Alerts (Alt+A)">🔔 <span>Alerts</span></button>
+      <button id="btn-theme" class="btn icon" title="Toggle theme">◐</button>
+      <button id="btn-help" class="btn icon" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <div id="body">
+    <aside id="sidebar">
+      <div class="side-tabs">
+        <button class="side-tab active" data-tab="watch">Watch</button>
+        <button class="side-tab" data-tab="draw">Draw</button>
+        <button class="side-tab" data-tab="obj">Objects</button>
+      </div>
+      <div class="side-panel" id="panel-watch">
+        <div class="search-wrap"><input id="watch-search" placeholder="Search symbols…" spellcheck="false" /></div>
+        <ul id="watchlist" class="watchlist"></ul>
+      </div>
+      <div class="side-panel hidden" id="panel-draw">
+        <div class="draw-tools" id="draw-tools"></div>
+        <div class="struct-block">
+          <div class="struct-title">Smart money</div>
+          <div class="struct-toggles">
+            <button class="btn tiny" data-struct="all">Smart money</button>
+            <button class="btn tiny" data-struct="blocks">Order blocks</button>
+            <button class="btn tiny" data-struct="fvg">FVG</button>
+            <button class="btn tiny" data-struct="swings">Swings</button>
+          </div>
+          <div class="side-hint">BOS/CHoCH on closed candles only — a swing needs 3 bars to its right before it counts, so nothing repaints. Unmitigated zones only.</div>
+        </div>
+        <div class="side-hint">Drawings are unlimited, persist locally, and follow the chart across timeframes.</div>
+      </div>
+      <div class="side-panel hidden" id="panel-obj">
+        <div class="obj-head"><span>Objects</span><button id="obj-clear" class="btn tiny danger">Clear all</button></div>
+        <ul id="object-list" class="object-list"></ul>
+      </div>
+    </aside>
+
+    <main id="charts" class="layout-1">
+      <div id="empty-state" class="empty-state hidden">
+        <div class="es-icon">◧</div>
+        <h2>Start charting</h2>
+        <p>Type a symbol above, or pick one from the watchlist.</p>
+        <div class="es-actions">
+          <button class="btn primary" data-quick="BTCUSDT">BTCUSDT</button>
+          <button class="btn" data-quick="ETHUSDT">ETHUSDT</button>
+          <button class="btn" data-quick="SOLUSDT">SOLUSDT</button>
+          <button class="btn" data-quick="HL:BTC">HL:BTC</button>
+          <button class="btn" data-quick="HL:HYPE">HL:HYPE</button>
+        </div>
+      </div>
+    </main>
+
+    <aside id="rightbar">
+      <div class="rb-section">
+        <div class="rb-title">Session</div>
+        <div class="rb-grid">
+          <span>O</span><b id="q-o">—</b>
+          <span>H</span><b id="q-h">—</b>
+          <span>L</span><b id="q-l">—</b>
+          <span>C</span><b id="q-c">—</b>
+          <span>Δ</span><b id="q-chg">—</b>
+          <span>Vol</span><b id="q-vol">—</b>
+        </div>
+      </div>
+      <div class="rb-section">
+        <div class="rb-title">Indicators</div>
+        <div id="rb-indicators" class="rb-chips"></div>
+      </div>
+      <div class="rb-section" id="rb-legend-section">
+        <div class="rb-title">Legend</div>
+        <div id="rb-legend" class="rb-legend"></div>
+      </div>
+      <div class="rb-section grow">
+        <div class="rb-title">Feed</div>
+        <div id="feed-status" class="feed-status">idle</div>
+        <div id="feed-log" class="feed-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="statusbar">
+    <span id="st-symbol">—</span>
+    <span id="st-tf">—</span>
+    <span id="st-bars">—</span>
+    <span id="st-latency">—</span>
+    <span class="spacer"></span>
+    <span id="st-saved">autosaved</span>
+    <span>TradingView Lightweight Charts™ · Apache-2.0</span>
+  </div>
+
+  <!-- ══════════════════ modals ══════════════════ -->
+  <div class="modal-backdrop hidden" id="modal-backdrop"></div>
+
+  <div class="modal hidden" id="modal-indicators">
+    <div class="modal-head"><h3>Indicators</h3><button class="btn icon close" data-close>✕</button></div>
+    <div class="modal-body">
+      <p class="modal-note">Unlimited indicators per chart. No 2-indicator cap, no upsell.</p>
+      <div id="ind-overlays" class="ind-group"></div>
+      <h4>Oscillators</h4>
+      <div id="ind-osc" class="ind-group"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-replay">
+    <div class="modal-head"><h3>Bar Replay</h3><button class="btn icon close" data-close>✕</button></div>
+    <div class="modal-body">
+      <p class="modal-note">Intraday replay is a paid TradingView feature. Here it works on every timeframe.</p>
+      <div class="replay-row">
+        <button id="rp-toggle" class="btn primary">▶ Start</button>
+        <label class="lbl">Speed</label>
+        <select id="rp-speed">
+          <option value="2000">0.5×</option>
+          <option value="1000" selected>1×</option>
+          <option value="500">2×</option>
+          <option value="200">5×</option>
+          <option value="80">12×</option>
+        </select>
+        <span id="rp-readout" class="mono">idle</span>
+      </div>
+      <div class="replay-scrub">
+        <input type="range" id="rp-range" min="0" max="100" value="100" />
+      </div>
+      <div class="replay-row">
+        <button id="rp-step" class="btn">Step ▸</button>
+        <button id="rp-exit" class="btn">Exit replay</button>
+        <span class="hint">Space = play/pause · → = step</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-alerts">
+    <div class="modal-head"><h3>Alerts</h3><button class="btn icon close" data-close>✕</button></div>
+    <div class="modal-body">
+      <p class="modal-note">Limitless local alerts with browser notifications. Nothing expires after 30 days.</p>
+      <div class="alert-form">
+        <label class="lbl">Price</label>
+        <input id="al-price" type="number" step="any" placeholder="price" />
+        <label class="lbl">Direction</label>
+        <select id="al-dir">
+          <option value="above">crosses above</option>
+          <option value="below">crosses below</option>
+        </select>
+        <button id="al-add" class="btn primary">Add</button>
+      </div>
+      <div class="alert-row">
+        <label class="switch"><input type="checkbox" id="al-sound" /> <span>Beep</span></label>
+        <label class="switch"><input type="checkbox" id="al-notify" /> <span>Desktop notification</span></label>
+        <button id="al-perm" class="btn tiny">Enable notifications</button>
+      </div>
+      <ul id="alert-list" class="alert-list"></ul>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-help">
+    <div class="modal-head"><h3>Shortcuts</h3><button class="btn icon close" data-close>✕</button></div>
+    <div class="modal-body">
+      <table class="keys">
+        <tr><td><kbd>Alt</kbd>+<kbd>1..4</kbd></td><td>Chart layout</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>I</kbd></td><td>Indicators</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>R</kbd></td><td>Bar replay</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>A</kbd></td><td>Alerts</td></tr>
+        <tr><td><kbd>/</kbd></td><td>Focus symbol search</td></tr>
+        <tr><td><kbd>D</kbd> / <kbd>V</kbd></td><td>Draw / select tool</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Replay play/pause</td></tr>
+        <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td>Replay step forward / back</td></tr>
+        <tr><td><kbd>Shift</kbd>+drag</td><td>Measure tool</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Cancel drawing / close dialog</td></tr>
+        <tr><td><kbd>Del</kbd></td><td>Delete selected drawing</td></tr>
+      </table>
+      <p class="modal-note">Data: Binance public REST + WebSocket, Hyperliquid public info API. No keys, no signup.</p>
+      <p class="modal-note">Charts powered by <b>TradingView Lightweight Charts™</b> © TradingView, Inc. — Apache License 2.0. <a href="https://www.tradingview.com/" target="_blank" rel="noopener">tradingview.com</a></p>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+
+<script src="js/lwc.js"></script>
+<script src="js/util.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/data.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/structure.js"></script>
+<script src="js/pane.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
